@@ -1,35 +1,143 @@
 <!DOCTYPE html>
-<html>
-  <head>
+<html lang="vi">
+<head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=no, minimum-scale=1.0, maximum-scale=1.0">
-    <title>WebAR Mô Hình Cá Heo - AR.js</title>
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+    <title>WebAR Cá Heo 3D</title>
+
+    <!-- A-Frame -->
     <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+
+    <!-- AR.js -->
     <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
-  </head>
-  <body style="margin: 0px; overflow: hidden;">
-    
-    <a-scene embedded vr-mode-ui="enabled: false" arjs="sourceType: webcam; debugUIEnabled: false;">
-      
-      <a-assets>
-        <a-asset-item id="bird-obj" src="./assets/10014_dolphin_v2_max2011_it2.obj"></a-asset-item>
-        <a-asset-item id="bird-mtl" src="./assets/10014_dolphin_v2_max2011_it2.mtl"></a-asset-item>
-      </a-assets>
-      
-      <a-marker preset="hiro">
-        
-        <a-obj-model 
-          src="#bird-obj" 
-          mtl="#bird-mtl" 
-          position="0 0 0" 
-          scale="0.01 0.01 0.01" 
-          rotation="-90 0 0">
+
+    <script>
+        // Hiệu ứng cá heo bơi
+        AFRAME.registerComponent('dolphin-swim', {
+
+            init: function () {
+
+                this.startY = this.el.object3D.position.y;
+                this.time = 0;
+
+            },
+
+            tick: function (time, timeDelta) {
+
+                this.time += timeDelta;
+
+                // ==========================
+                // Quay liên tục
+                // ==========================
+                this.el.object3D.rotation.y += timeDelta * 0.0012;
+
+                // ==========================
+                // Nhấp nhô lên xuống
+                // ==========================
+                this.el.object3D.position.y =
+                    this.startY + Math.sin(this.time * 0.002) * 0.05;
+
+                // ==========================
+                // Lắc thân
+                // ==========================
+                this.el.object3D.rotation.z =
+                    Math.sin(this.time * 0.003) * 0.15;
+
+                // ==========================
+                // Chúi đầu nhẹ
+                // ==========================
+                this.el.object3D.rotation.x =
+                    THREE.MathUtils.degToRad(-90) +
+                    Math.sin(this.time * 0.0025) * 0.05;
+
+            }
+
+        });
+    </script>
+
+</head>
+
+<body style="margin:0; overflow:hidden;">
+
+<a-scene
+
+    embedded
+
+    vr-mode-ui="enabled:false"
+
+    renderer="antialias:true; alpha:true;"
+
+    arjs="
+        sourceType: webcam;
+        debugUIEnabled:false;
+    ">
+
+    <!-- ========================= -->
+    <!-- Load model -->
+    <!-- ========================= -->
+
+    <a-assets>
+
+        <a-asset-item
+            id="dolphin-obj"
+            src="./assets/10014_dolphin_v2_max2011_it2.obj">
+        </a-asset-item>
+
+        <a-asset-item
+            id="dolphin-mtl"
+            src="./assets/10014_dolphin_v2_max2011_it2.mtl">
+        </a-asset-item>
+
+    </a-assets>
+
+    <!-- ========================= -->
+    <!-- Ánh sáng -->
+    <!-- ========================= -->
+
+    <a-entity
+        light="type: ambient;
+               intensity: 1;">
+    </a-entity>
+
+    <a-entity
+        light="type: directional;
+               intensity: 1.2;"
+        position="2 4 3">
+    </a-entity>
+
+    <!-- ========================= -->
+    <!-- Marker Hiro -->
+    <!-- ========================= -->
+
+    <a-marker preset="hiro">
+
+        <a-obj-model
+
+            id="dolphin"
+
+            src="#dolphin-obj"
+
+            mtl="#dolphin-mtl"
+
+            position="0 0 0"
+
+            rotation="-90 0 0"
+
+            scale="0.01 0.01 0.01"
+
+            dolphin-swim>
+
         </a-obj-model>
 
-      </a-marker>
-      
-      <a-entity camera></a-entity>
-      
-    </a-scene>
-  </body>
+    </a-marker>
+
+    <!-- Camera -->
+
+    <a-entity camera></a-entity>
+
+</a-scene>
+
+</body>
 </html>
